@@ -1,0 +1,18 @@
+# Replive アーカイブツール 設定ファイル（日本・macOS向け初期値）
+# プロキシは通常は不要です。中国国内などプロキシが必要な環境でのみ host / port を入れてください。
+proxy:
+    host: ""
+    port: 0
+login_provider: 
+login_page_url: 
+refresh_token: ""
+# ffmpeg のパス。Homebrew で入れた場合は空欄のままで大丈夫です（PATH から探します）。
+ffmpeg_path: ""
+media_path_win: ""
+# macOS / Linux での保存先。空欄なら、このフォルダの中の media フォルダに保存します。
+media_path_linux: ""
+email:
+    smtp_host: 
+    sender: 
+    auth_code: 
+    receiver: 
