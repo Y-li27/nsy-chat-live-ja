@@ -1,7 +1,6 @@
 package service
 
 import (
-	"crypto/tls"
 	"fmt"
 	"replive/config"
 	"replive/dal"
@@ -10,11 +9,9 @@ import (
 
 	"github.com/cloudwego/hertz/pkg/common/hlog"
 	"github.com/wneessen/go-mail"
-	"gopkg.in/gomail.v2"
 )
 
 var (
-	sendCli      *gomail.Dialer
 	mailCli      *mail.Client
 	useEmail     bool
 	emailChannel chan *EMailInfo
@@ -28,8 +25,6 @@ func initEmailSender() {
 		return
 	}
 	// 初始化邮件发送器
-	sendCli = gomail.NewDialer(config.Conf.Email.SmtpHost, 587, config.Conf.Email.Sender, config.Conf.Email.AuthCode)
-	sendCli.TLSConfig = &tls.Config{InsecureSkipVerify: true}
 	var err error
 	mailCli, err = mail.NewClient(
 		config.Conf.Email.SmtpHost,
@@ -155,12 +150,8 @@ func buildMediaEmailInfos(msg *dal.ChatMessage, contextContent string) []*EMailI
 
 	return []*EMailInfo{
 		{
-			Title:   title + " [URL]",
-			Content: summaryContent,
-		},
-		{
-			Title:    title + " [添付]",
-			Content:  fmt.Sprintf("種類: %s\n元のURL: %s\nローカルファイル: %s\n", mediaType, emptyFallback(remoteURL), emptyFallback(filePath)),
+			Title:    title,
+			Content:  summaryContent,
 			FilePath: filePath,
 		},
 	}
@@ -196,37 +187,12 @@ func asyncSendEmail() {
 			hlog.Errorf("send email failed, retry time: %v, info: %v", info.RetryTime, info)
 			continue
 		}
-		if info.RetryTime%2 == 0 {
-			if err := sendV1(info); err != nil {
-				hlog.Errorf("sendV1 email failed, retry time: %v, info: %v, err: %v", info.RetryTime, info, err)
-				retry(info)
-				continue
-			}
-		} else {
-			if err := sendV2(info); err != nil {
-				hlog.Errorf("sendV2 email failed, retry time: %v, info: %v, err: %v", info.RetryTime, info, err)
-				retry(info)
-				continue
-			}
+		if err := sendV1(info); err != nil {
+			hlog.Errorf("send email failed, retry time: %v, info: %v, err: %v", info.RetryTime, info, err)
+			retry(info)
+			continue
 		}
 	}
-}
-
-func sendV2(info *EMailInfo) error {
-	msg := gomail.NewMessage()
-	msg.SetHeader("From", config.Conf.Email.Sender)
-	msg.SetHeader("To", config.Conf.Email.Receiver)
-	msg.SetHeader("Subject", info.Title)
-	msg.SetBody("text/plain", info.Content)
-	if len(info.FilePath) > 0 {
-		msg.Attach(info.FilePath)
-	}
-	hlog.Infof("メール送信: %v", info)
-	if err := sendCli.DialAndSend(msg); err != nil {
-		hlog.Errorf("メール送信に失敗しました: %v", err)
-		return err
-	}
-	return nil
 }
 
 func sendV1(info *EMailInfo) error {
@@ -246,9 +212,14 @@ func sendV1(info *EMailInfo) error {
 	}
 	hlog.Infof("メール送信: %v", info)
 	if err := mailCli.DialAndSend(message); err != nil {
+		if message.IsDelivered() {
+			hlog.Warnf("メールは SMTP に受理されましたが、接続を閉じる際にエラーが返りました: title=%s, response=%s, err=%v", info.Title, message.ServerResponse(), err)
+			return nil
+		}
 		hlog.Errorf("メール送信に失敗しました: %v", err)
 		// send next time
 		return err
 	}
+	hlog.Infof("メール送信成功: title=%s, response=%s", info.Title, message.ServerResponse())
 	return nil
 }

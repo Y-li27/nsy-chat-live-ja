@@ -341,7 +341,7 @@ func RunSetupWizard(configPath string) error {
 	defer server.Close()
 
 	setupURL := fmt.Sprintf("http://%s/", addr)
-	if err := openBrowser(setupURL); err != nil {
+	if err := OpenBrowser(setupURL); err != nil {
 		return fmt.Errorf("初期設定ページを開けませんでした: %v", err)
 	}
 

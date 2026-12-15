@@ -16,10 +16,12 @@ export interface Message {
   id: string;
   backendId: number;
   chatMessageId: string;
+  senderName: string;
   content: string;
   type: "text" | "image" | "video";
   createdAt: string;
   mediaUrl?: string;
+  isSelf: boolean;
 }
 
 export interface MessageGroup {
@@ -38,19 +40,13 @@ export interface ChatStats {
   lastMessageDate: string;
 }
 
-export interface TranslationState {
-  text?: string;
-  loading?: boolean;
-  error?: string;
-  visible?: boolean;
-}
-
 export interface BackendChatRoom {
   id?: number;
   user_id: string;
   chat_room_id: string;
   display_name: string;
   avatar_url?: string;
+  avatar_local_url?: string;
 }
 
 export interface BackendMessage {
@@ -63,8 +59,11 @@ export interface BackendMessage {
   content: string;
   image_url?: string;
   video_url?: string;
+  image_local_url?: string;
+  video_local_url?: string;
   send_time?: number;
   time_str?: string;
+  is_self?: boolean;
 }
 
 export interface ChatMessagesPage {
@@ -75,4 +74,26 @@ export interface ChatMessagesPage {
   hasOlder: boolean;
   hasNewer: boolean;
   anchorId: number;
+}
+
+export interface ReplyVideo {
+  videoId: string;
+  userId: string;
+  userName: string;
+  questionerName: string;
+  question: string;
+  videoUrl?: string;
+  videoLocalUrl: string;
+  createTime: number;
+}
+
+export interface BackendReplyVideo {
+  video_id: string;
+  user_id: string;
+  user_display_name: string;
+  questioner_name?: string;
+  question?: string;
+  video_url?: string;
+  video_local_url: string;
+  create_time?: number;
 }

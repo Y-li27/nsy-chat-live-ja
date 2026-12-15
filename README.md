@@ -1,8 +1,6 @@
 # nsy_chat_live（日本語版 / macOS対応版）
-[nsy_chat_live](https://github.com/huangwg2529/nsy_chat_live)の日本語版。
 
 Replive のファンコミュニティ（fandom chat）のメッセージ・画像・動画を、自分のパソコンに保存するためのツールです。
-v1.3 のリポジトリをクローンして作ったものになるので、最新版にない機能もあるかもしれません。
 
 詳しい使い方は [使い方（日本語）](docs/使い方.md) を見てください。中国語の原文マニュアルは [docs/使用说明.md](docs/使用说明.md) に残してあります。
 
